@@ -525,6 +525,18 @@ label.f{font-size:12px;font-weight:500;color:var(--mute);font-style:normal}
 .pacts .ib:first-of-type{margin-left:auto}
 #p-plan>.card{border-radius:28px}
 .ph img{border-radius:20px}
+
+/* booking sheet */
+.bk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px 10px 10px;border-radius:20px;background:var(--card);text-decoration:none;color:var(--ink)}
+.bk.best{background:#fff;color:#1e2025}
+.bk.best small{color:#5d6068}
+.bkl{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px}
+.bkn{display:grid;gap:1px}.bkn b{font-size:15.5px;font-weight:600}.bkn small{font-size:12.5px;color:var(--mute);line-height:1.3}
+.bkn em{font-style:normal;font-size:11px;font-weight:600;background:#2f5d46;color:#fff;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.bka{font-size:18px;opacity:.7}
+button.pill{min-height:0;border:0;cursor:pointer}
+.pill.buy,.pacts .st.buy{background:#1e2025;color:#fff}
+.tk-stub .pill.buy{background:#1e2025;color:#fff;padding:6px 10px}
 </style>
 </head>
 <body>
@@ -686,6 +698,13 @@ label.f{font-size:12px;font-weight:500;color:var(--mute);font-style:normal}
   <div class="stack" id="tripList" style="margin:16px 0"></div>
   <div class="btns"><button class="go" id="tripNew">+ New trip</button><button id="tripDup">Duplicate this trip</button></div>
 </div>
+<div class="sheet appsheet" id="booksheet" hidden role="dialog" aria-label="Buy a ticket">
+  <div class="btns" style="justify-content:space-between;align-items:start"><div><div class="note">Buy your ticket</div><h3 id="bkT" style="font-size:28px;letter-spacing:-.03em"></h3><div class="note" id="bkS"></div></div><button class="sm" id="bkX">Close</button></div>
+  <div class="stack" id="bkList" style="margin:16px 0 12px;gap:8px"></div>
+  <p class="note" style="margin:0 0 12px">Sites open in your browser (Safari on iPhone). Comparison sites show every seller, so they're the best place to find the cheapest fare. You pay on the site; this app never takes payments.</p>
+  <div class="row g2"><label class="f">Price paid (€ / person)<input id="bkPrice" type="number" min="0" step="0.01" inputmode="decimal"></label><label class="f">Booking code<input id="bkRef" autocomplete="off" placeholder="e.g. X7K2LP"></label></div>
+  <button class="go" id="bkDone" style="width:100%;margin-top:12px"></button>
+</div>
 <div class="sheet" id="picker" hidden role="dialog" aria-label="Choose an icon">
   <div class="btns" style="justify-content:space-between"><h3 id="pickT" style="font-size:20px">Pick an icon</h3><button class="sm" id="pickX">Done</button></div>
   <div class="emo" id="emo"></div>
@@ -760,6 +779,30 @@ const gmPlace=(n,c)=>'https://www.google.com/maps/search/?api=1&query='+encodeUR
 const code=c=>IATA[norm(c)];
 function skyUrl(l){const f=code(l.from),t=code(l.to);if(!f||!t)return'https://www.skyscanner.net/';const d=l.date?l.date.slice(2).replace(/-/g,''):'';return`https://www.skyscanner.net/transport/flights/${f}/${t}/${d?d+'/':''}`}
 const omioUrl=l=>`https://www.omio.com/${l.type==='train'?'trains':'buses'}/${slug(l.from)}/${slug(l.to)}`;
+function bookSites(l){const f=(code(l.from)||'').toUpperCase(),t=(code(l.to)||'').toUpperCase(),d=l.date||'',op=(l.op||'').toLowerCase(),q=encodeURIComponent,out=[];
+  if(l.type==='flight'){
+    out.push(['Skyscanner','Compares all airlines and travel sites to find the lowest fare',skyUrl(l),'#0770e3']);
+    out.push(['Google Flights','Compare prices and see the cheapest days','https://www.google.com/travel/flights?q='+q(`Flights from ${l.from} to ${l.to}${d?' on '+d:''} one way`),'#1a73e8']);
+    if(f&&t)out.push(['Kayak','Another price comparison, good for deals',`https://www.kayak.com/flights/${f}-${t}${d?'/'+d:''}`,'#ff690f']);
+    const AL=[['lot','LOT Polish Airlines','https://www.lot.com/'],['airbaltic','airBaltic','https://www.airbaltic.com/'],['ryanair','Ryanair','https://www.ryanair.com/'],['wizz','Wizz Air','https://wizzair.com/'],['finnair','Finnair','https://www.finnair.com/'],['air serbia','Air Serbia','https://www.airserbia.com/'],['lufthansa','Lufthansa','https://www.lufthansa.com/'],['turkish','Turkish Airlines','https://www.turkishairlines.com/']];
+    for(const[k,n,u]of AL)if(op.includes(k))out.push([n,'Book directly with the airline',u,'#3b3e45']);
+  }else{
+    if(l.type==='bus'||l.type==='train')out.push(['Omio','Compares buses and trains to find the lowest fare',omioUrl(l),'#5e3fd8']);
+    out.push(['Rome2Rio','Every way to get there, with prices','https://www.rome2rio.com/map/'+q(l.from||'')+'/'+q(l.to||''),'#00a37a']);
+    const OP=[['lux','Lux Express','https://luxexpress.eu/en'],['ecolines','Ecolines','https://ecolines.net/'],['flix','FlixBus','https://www.flixbus.com/'],['ltg','LTG Link','https://ltglink.lt/en'],['tallink','Tallink Silja','https://www.tallink.com/'],['viking','Viking Line','https://www.vikingline.com/'],['eckerö','Eckerö Line','https://www.eckeroline.com/'],['bolt','Bolt','https://bolt.eu/'],['blablacar','BlaBlaCar','https://www.blablacar.com/']];
+    for(const[k,n,u]of OP)if(op.includes(k))out.push([n,'Book directly with the company',u,'#3b3e45']);
+    if(l.type==='car')out.push(['BlaBlaCar','Shared rides between cities','https://www.blablacar.com/search?fn='+q(l.from||'')+'&tn='+q(l.to||'')+(d?'&db='+d:''),'#054752']);
+  }
+  if(l.type!=='flight')out.push(['Google Maps','Routes and timetables',gmLeg(l),'#34a853']);
+  return out.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i)}
+let bookId=null;
+function openBook(id){const l=S.legs.find(x=>x.id===id);if(!l)return;bookId=id;
+  $('bkT').textContent=`${l.from||'?'} → ${l.to||'?'}`;
+  $('bkS').textContent=[l.type[0].toUpperCase()+l.type.slice(1),l.date?new Date(l.date+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'',l.time,(S.people||1)+' traveller'+((S.people||1)>1?'s':'')].filter(Boolean).join(' · ');
+  $('bkList').innerHTML=bookSites(l).map(([n,sub,u,c],i)=>`<a class="bk${i===0?' best':''}" href="${esc(u)}" target="_blank" rel="noopener"><span class="bkl" style="background:${c}">${esc(n[0])}</span><span class="bkn"><b>${esc(n)}${i===0?' <em>Compare first</em>':''}</b><small>${esc(sub)}</small></span><span class="bka">↗</span></a>`).join('');
+  $('bkRef').value=l.ref||'';$('bkPrice').value=l.price??'';
+  $('bkDone').textContent=l.status==='booked'?'Booked ✓ — tap to undo':'I booked it — mark as booked';
+  $('booksheet').hidden=false}
 const gmLeg=l=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(l.from||'')+'&destination='+encodeURIComponent(l.to||'')+'&travelmode=transit';
 
 /* storage */
@@ -843,11 +886,11 @@ function renderDays(){
   $('dSub').textContent=`${x.city?x.city+' · ':''}${items.length+legs.length} stop${items.length+legs.length===1?'':'s'} · ${eur(cost)}`;
   const ic={see:'📸',eat:'🍽',stay:'🛏'};
   const KN={see:'See & do',eat:'Eat & drink',stay:'Stay'};
-  const L=[...legs.map(l=>({k:'leg',time:l.time,h:`${l.from} → ${l.to}`,m:l.op,c:l.price,ok:l.status==='booked',st:l.status==='booked'?'Booked':'Not booked',kn:l.type[0].toUpperCase()+l.type.slice(1),q:[l.to],map:gmLeg(l),ico:svgI(TICO[l.type]||TICO.other,14)})),
+  const L=[...legs.map(l=>({k:'leg',lid:l.id,time:l.time,h:`${l.from} → ${l.to}`,m:l.op,c:l.price,ok:l.status==='booked',st:l.status==='booked'?'Booked':'Not booked',kn:l.type[0].toUpperCase()+l.type.slice(1),q:[l.to],map:gmLeg(l),ico:svgI(TICO[l.type]||TICO.other,14)})),
     ...items.map(i=>({k:i.kind||'see',id:i.id,time:i.time,h:i.title,m:i.place,c:i.cost,n:i.note,ph:i.photo,kn:KN[i.kind]||KN.see,q:[i.place,i.title,x.city].filter(Boolean),map:gmPlace(i.place||i.title,x.city),ico:ic[i.kind]||'📸'}))].sort((a,b)=>(a.time||'99')>(b.time||'99')?1:-1);
   $('dayList').innerHTML=L.length?L.map(i=>`<div class="pc k-${i.k}"><div class="pimg${i.ph?' has':''}" ${i.ph?`style="--ph:url('${blob(i.ph)}')"`:`data-q="${esc(JSON.stringify(i.q))}"`}><span class="chip">${i.ico.startsWith('<')?i.ico:esc(i.ico)} ${esc(i.kn)}</span>${i.time?`<span class="chip tmc">${esc(i.time)}</span>`:''}</div>
   <div class="pbody"><div class="prow"><h3>${esc(i.h)}</h3>${i.c!==''&&i.c!=null&&+i.c?`<span class="price">${eur(+i.c)}</span>`:''}</div>${i.m||i.n?`<p>${esc([i.m,i.n].filter(Boolean).join(' — '))}</p>`:''}
-  <div class="pacts">${i.k==='leg'?`<span class="pill ${i.ok?'st b':'st'}">${i.st}</span>`:`<span class="pill st b">${esc(i.time||'Any time')}</span>`}<a class="lnk" href="${i.map}" target="_blank" rel="noopener">${svgI('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',14)} See on Map</a>${i.id?`<button class="ib" data-ea="${esc(i.id)}" aria-label="Edit">✎</button><button class="ib" data-da="${esc(i.id)}" aria-label="Delete">✕</button>`:''}</div></div></div>`).join('')
+  <div class="pacts">${i.k==='leg'?(i.ok?`<button class="pill st b" data-book="${esc(i.lid)}">Booked ✓</button>`:`<button class="pill st buy" data-book="${esc(i.lid)}">Buy ticket</button>`):`<span class="pill st b">${esc(i.time||'Any time')}</span>`}<a class="lnk" href="${i.map}" target="_blank" rel="noopener">${svgI('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/>',14)} See on Map</a>${i.id?`<button class="ib" data-ea="${esc(i.id)}" aria-label="Edit">✎</button><button class="ib" data-da="${esc(i.id)}" aria-label="Delete">✕</button>`:''}</div></div></div>`).join('')
     :`<div class="empty"><div class="hand" style="font-size:24px">a blank page…</div><div class="note">Add something to do, eat or see on this day.</div></div>`;
   const P=(S.photos||{})['d'+day]||[];
   $('strip').innerHTML=P.map(id=>`<div class="ph"><a href="${blob(id)}" target="_blank" rel="noopener"><img src="${blob(id)}" alt="Trip photo" loading="lazy"></a><button data-dp="${esc(id)}" aria-label="Remove photo">✕</button></div>`).join('');
@@ -920,8 +963,8 @@ function renderLegs(){
    <div class="tk-meta"><div><small>Date</small><b>${l.date?esc(new Date(l.date+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})):'—'}</b></div><div><small>Departs</small><b>${esc(l.time)||'—'}</b></div><div><small>Ref</small><b>${esc(l.ref)||'—'}</b></div></div>
    ${l.op?`<div class="tk-op">${esc(l.op)}</div>`:''}
   </div>
-  <div class="tk-stub"><small>Fare</small><b class="mono">${l.price!==''&&l.price!=null?eur(+l.price):'—'}</b><span class="pill ${l.status==='booked'?'st b':'st'}">${l.status==='booked'?'Booked':'Planned'}</span><div class="barcode" aria-hidden="true"></div></div>
-  <div class="tk-act"><div class="btns">${l.type==='flight'?`<button class="sm" data-live="${esc(l.id)}">⚡ Live prices</button><a class="lnk" href="${skyUrl(l)}" target="_blank" rel="noopener">Skyscanner ↗</a>`:`<a class="lnk pk" href="${omioUrl(l)}" target="_blank" rel="noopener">Omio ↗</a>`}<a class="lnk" href="${gmLeg(l)}" target="_blank" rel="noopener">Maps ↗</a><button class="sm" data-e="${esc(l.id)}">Edit</button><button class="sm" data-d="${esc(l.id)}" aria-label="Delete trip">✕</button></div>
+  <div class="tk-stub"><small>Fare</small><b class="mono">${l.price!==''&&l.price!=null?eur(+l.price):'—'}</b><button class="pill ${l.status==='booked'?'st b':'st buy'}" data-book="${esc(l.id)}">${l.status==='booked'?'Booked ✓':'Buy ticket'}</button><div class="barcode" aria-hidden="true"></div></div>
+  <div class="tk-act"><div class="btns">${l.status==='booked'?'':`<button class="sm go" data-book="${esc(l.id)}">Buy cheapest ticket</button>`}${l.type==='flight'?`<button class="sm" data-live="${esc(l.id)}">⚡ Live prices</button><a class="lnk" href="${skyUrl(l)}" target="_blank" rel="noopener">Skyscanner ↗</a>`:`<a class="lnk pk" href="${omioUrl(l)}" target="_blank" rel="noopener">Omio ↗</a>`}<a class="lnk" href="${gmLeg(l)}" target="_blank" rel="noopener">Maps ↗</a><button class="sm" data-e="${esc(l.id)}">Edit</button><button class="sm" data-d="${esc(l.id)}" aria-label="Delete trip">✕</button></div>
   ${lv?`<div class="live">${lv.html}</div>`:''}</div></div>`}).join(''):`<div class="empty"><div class="hand" style="font-size:24px">nothing booked yet</div></div>`;
   document.querySelectorAll('#legs .tk-band[data-ph]').forEach(el=>cityPhoto(el.dataset.ph).then(u=>{if(u){el.style.setProperty('--ph',`url("${u.u}")`);el.classList.add('has')}}));
 }
@@ -1176,6 +1219,9 @@ let loadArm=false;
 $('codeLoad').addEventListener('click',()=>{let o;try{o=dec($('codeIn').value)}catch(e){$('codeNote').textContent='That code doesn\'t look right.';return}
   if(!o||!Array.isArray(o.legs)||!o.route){$('codeNote').textContent='That code doesn\'t look right.';return}
   $('codeIn').value='';$('codeNote').textContent='Trip added to your trips ✓';openTrip('t'+Date.now().toString(36),o)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-book]');if(b){e.preventDefault();openBook(b.dataset.book)}});
+$('bkX').addEventListener('click',()=>{$('booksheet').hidden=true;bookId=null});
+$('bkDone').addEventListener('click',()=>{const l=S.legs.find(x=>x.id===bookId);if(!l)return;const was=l.status==='booked';l.status=was?'planned':'booked';l.ref=$('bkRef').value.trim();const pv=$('bkPrice').value;if(pv!=='')l.price=+pv;$('booksheet').hidden=true;bookId=null;change()});
 $('tripsBtn').addEventListener('click',()=>{renderTrips();$('tripsheet').hidden=false});
 $('tripsX').addEventListener('click',()=>{$('tripsheet').hidden=true;delArm=null});
 $('tripNew').addEventListener('click',()=>{$('tripsheet').hidden=true;openTrip('t'+Date.now().toString(36),BLANK())});
