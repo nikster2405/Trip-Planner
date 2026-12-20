@@ -394,9 +394,12 @@ label.f{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-s
   <h2>Ask your trip buddy</h2><div class="squig"></div>
   <div class="card priv"><div style="font-size:20px">🔒</div><div><b>Private by design.</b> Chats stay in this screen only. They're never saved and are gone when you close or reload the app. Messages go only to Claude, under your own Claude account, over an encrypted connection. Nothing goes to ad trackers or third parties. Web search is off unless you switch it on, and search words can then reach search providers. This isn't end-to-end encryption.</div></div>
   <div class="card" id="keyCard" hidden style="margin-top:12px">
-    <b>Connect the assistant</b>
-    <div class="note" style="margin:4px 0 10px">Outside Claude, the assistant uses your own Claude API key (from console.anthropic.com, paid per use). The key stays only on this device. Messages go straight from here to Anthropic over an encrypted connection, and nowhere else.</div>
+    <b>Free: answers come from your Claude app</b>
+    <div class="note" style="margin:4px 0 8px">Type a question below and tap Send. Claude opens with your question and your trip already filled in. It's included in your Claude plan, with no API key and no extra cost. The text is also copied, so you can paste it if the box opens empty.</div>
+    <details><summary class="note" style="cursor:pointer">Optional: answer right here with your own API key (paid per use)</summary>
+    <div class="note" style="margin:6px 0 10px">Get a key at console.anthropic.com. It stays only on this device; messages go straight from here to Anthropic, encrypted.</div>
     <div class="ask" style="margin-top:0"><input id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-…" aria-label="Claude API key"><button class="go" id="keySave" type="button">Save</button></div>
+    </details>
     <div class="note" id="keyNote"></div>
   </div>
   <div class="sugg" id="sugg"></div>
@@ -642,7 +645,10 @@ async function doLive(id){
   live[id]={html:'<span class="note">Checking live prices…</span>'};renderLegs();
   const inClaude=!!(await mcp());
   if(!inClaude){
-    if(!getKey()){live[id]={html:`<span class="note">In this copy, live prices come from the assistant. Add your Claude API key in the Ask tab.</span><a class="lnk" href="${skyUrl(l)}" target="_blank" rel="noopener">Check on Skyscanner ↗</a>`};renderLegs();return}
+    if(!getKey()){
+      const p=`Use SlickTrip to search one-way economy flights from ${l.from} to ${l.to} on ${l.date} for ${S.people||1} traveller(s), prices in EUR. Show the cheapest few options with times, stops and airline.`;
+      const gf='https://www.google.com/travel/flights?q='+encodeURIComponent(`Flights from ${l.from} to ${l.to} on ${l.date} one way`);
+      live[id]={html:`<span class="note">Get live prices for free in your Claude app (it uses your SlickTrip connection), or check a flight site:</span><div class="btns"><a class="lnk y" href="${esc(claudeLink(p))}" target="_blank" rel="noopener">⚡ Ask Claude for live prices</a><a class="lnk" href="${skyUrl(l)}" target="_blank" rel="noopener">Skyscanner ↗</a><a class="lnk" href="${esc(gf)}" target="_blank" rel="noopener">Google Flights ↗</a></div>`};renderLegs();return}
     try{const r=await apiAsk([{role:'user',content:`Search the web for current one-way economy flight prices from ${l.from} to ${l.to} on ${l.date} for 1 adult. Reply with at most 4 short lines, each: price in EUR – airline(s) – stops – where you saw it. Then one line saying these are web results and may have changed. Plain text only.`}],{web:true});
       live[id]={html:`<div class="note" style="white-space:pre-wrap;color:var(--ink)">${esc(r.text)}</div>`+r.sources.slice(0,3).map(s=>/^https:\/\//.test(s.url)?`<a class="lnk" href="${esc(s.url)}" target="_blank" rel="noopener">${esc((s.title||s.url).slice(0,40))} ↗</a>`:'').join('')};
     }catch(e){live[id]={html:`<span class="note">${esc(e?.code==='bad_key'?'Your API key was refused.':e?.message||'Could not get prices right now.')}</span>`}}
@@ -710,6 +716,8 @@ function renderChat(){
     m.el=d;box.append(d)}
 }
 const KEYK='trip_api_key';
+function claudeLink(prompt){return'https://claude.ai/new?q='+encodeURIComponent(prompt.slice(0,12000))}
+function handoff(prompt){try{navigator.clipboard?.writeText(prompt).catch(()=>{})}catch(e){}const a=document.createElement('a');a.href=claudeLink(prompt);a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()}
 const getKey=()=>{try{return localStorage.getItem(KEYK)||''}catch(e){return''}};
 async function apiAsk(hist,{web,tools,onText}){
   const key=getKey();if(!key)throw{code:'no_key'};
@@ -736,7 +744,9 @@ async function ask(text){
   if(busy||!text.trim())return;
   const sample=window.claude?.use?await window.claude.use('sample').catch(()=>null):null;
   chat.push({role:'user',content:text.trim()});
-  if(!sample&&!getKey()){chat.push({role:'assistant',content:'Add your Claude API key above to use the assistant in this copy of the app.',err:1});renderChat();return}
+  if(!sample&&!getKey()){
+    {const c=ctx();handoff(`I'm planning this trip (details from my trip planner app):\n${c.slice(c.indexOf('TRIP:'))}\n\nMy question: ${text.trim()}`)}
+    chat.push({role:'assistant',content:'Opened in Claude with your question and trip filled in ✓\nIf the box is empty there, paste — it\'s copied.',err:1});renderChat();return}
   const a={role:'assistant',content:''};chat.push(a);renderChat();busy=true;$('askBtn').disabled=true;
   const web=$('web').checked;
   const hist=chat.filter(m=>!m.err&&m!==a).map(m=>({role:m.role,content:m.content}));
