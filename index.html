@@ -374,6 +374,77 @@ label.f{font-style:italic;font-size:14px}
 .tcard.cur{outline:2px solid var(--acc);outline-offset:2px}
 .tcard.has .pill{background:#ffffff2e;color:#fff}
 .tcard.has button:not(.go){background:#ffffff26;color:#fff;border-color:#ffffff40}
+
+/* ===== richer details ===== */
+/* chapter kickers */
+.panel h2::before{content:attr(data-k);display:block;width:auto;height:auto;background:none;margin-bottom:8px;font:500 11px/1 var(--font);font-style:normal;letter-spacing:.28em;text-transform:uppercase;color:var(--acc);padding-top:14px;border-top:1px solid var(--acc);max-width:max-content}
+.dhead.has h2::before{color:#e9cf94;border-color:#e9cf94;background:none}
+/* hero masthead + stamps */
+.hero{height:min(72vh,640px)}
+#tname{font-style:italic}
+.stamps{position:absolute;right:max(14px,calc(50% - 420px));top:calc(84px + env(safe-area-inset-top));z-index:2;display:grid;gap:4px;justify-items:end;pointer-events:none}
+.stamp{display:grid;place-items:center;text-align:center;width:96px;height:96px;border-radius:50%;border:2px solid currentColor;outline:1px dashed currentColor;outline-offset:-8px;color:#ffffffd9;padding:12px;line-height:1.05;mix-blend-mode:screen;opacity:.82;text-shadow:0 0 1px currentColor}
+.stamp b{font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.stamp small{font-size:8.5px;letter-spacing:.2em;text-transform:uppercase}
+.stamp.s0{transform:rotate(-12deg);color:#ffd9a8}.stamp.s1{transform:rotate(9deg) translateX(-26px);color:#cfe3ff;border-radius:14px;outline-offset:-7px}.stamp.s2{transform:rotate(-5deg) translateX(-6px);color:#ffc2b8}.stamp.s3{transform:rotate(14deg) translateX(-30px);color:#d8ffd9;border-radius:14px}
+@media(max-width:420px){.stamp{width:78px;height:78px;padding:8px}.stamp b{font-size:12px}.stamp:nth-child(n+4){display:none}}
+.hero .chips .pill{border-radius:6px;text-transform:uppercase;letter-spacing:.12em;font-size:11px;padding:6px 10px}
+#countdown{position:relative;border-radius:6px 99px 99px 6px;padding-left:22px;background:#fffaf0e6;color:#1d1a15;border:0;box-shadow:0 4px 14px #0006;font-weight:600}
+#countdown::before{content:"";position:absolute;left:8px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#1d1a15;box-shadow:0 0 0 2px #fffaf0}
+/* statbar as luggage tag strip */
+.statbar{background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 90%,var(--card2)));border:1px solid var(--line)}
+.statbar b{font-size:clamp(22px,6vw,30px)}
+.statbar span{text-transform:uppercase;letter-spacing:.16em;font-size:9.5px}
+/* tear-off calendar days */
+.day{padding:0 0 8px;overflow:hidden;background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 88%,var(--card2)));box-shadow:0 1px 0 var(--line),0 3px 0 -1px var(--card),0 4px 0 -1px var(--line),0 6px 14px -6px #0004}
+.day small{background:var(--coral);color:#fff;padding:4px 0;margin-bottom:5px;letter-spacing:.14em;font-size:10px;position:relative}
+.day small::before,.day small::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--card)}
+.day small::before{left:10px}.day small::after{right:10px}
+.day[aria-pressed=true]{background:var(--ink)}
+.day[aria-pressed=true] small{background:var(--acc);color:var(--onacc)}
+/* plan items as itinerary slips */
+.item{border-left:4px solid var(--acc);background:linear-gradient(90deg,color-mix(in srgb,var(--acc2) 60%,var(--card)),var(--card) 40%)}
+.item.k-leg{border-left-color:var(--coral);background:linear-gradient(90deg,var(--coral2),var(--card) 40%)}
+.item h3{font-size:18px}
+/* tickets: airline band, foil, watermark */
+.ticket{grid-template-columns:minmax(0,1fr) 104px;box-shadow:0 1px 1px #0000001a,0 10px 24px -8px #0000004d,0 30px 50px -30px #00000080;transform:rotate(-.4deg)}
+.ticket:nth-child(even){transform:rotate(.5deg)}
+.tk-band{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:19px 19px 0 0;color:#fff;font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:linear-gradient(110deg,#1f3a5f,#2c5282);position:relative;overflow:hidden}
+.t-flight .tk-band{background:linear-gradient(110deg,#6e1d18,#a3342a 60%,#7c231d)}
+.t-train .tk-band{background:linear-gradient(110deg,#1d4636,#2f6b4f)}
+.t-ferry .tk-band{background:linear-gradient(110deg,#123c56,#1f6a8a)}
+.tk-band .tk-ico{border-color:#ffffff66;color:#fff}
+.tk-cls{margin-left:auto;opacity:.8;font-size:10px}
+.foil{width:46px;height:22px;border-radius:4px;background:linear-gradient(120deg,#f6e7b0,#c9a453 25%,#fff4cf 45%,#b48a3a 60%,#efd99a 80%,#a67c2e);background-size:200% 100%;box-shadow:inset 0 0 0 1px #0000002e;animation:foil 6s ease-in-out infinite alternate}
+@keyframes foil{to{background-position:100% 0}}
+.tk-main{position:relative;overflow:hidden}
+.tk-main>:not(.tk-wm){position:relative}
+.tk-wm{position:absolute;right:-18px;bottom:-14px;color:var(--ink);opacity:.045;transform:rotate(-18deg)}
+.tk-stub{grid-row:2/4}
+.ticket::before{top:30px}
+.tk-route b{font-size:38px;letter-spacing:.04em}
+.ticket .tk-arc{color:var(--acc)}
+.t-flight .tk-arc{color:var(--coral)}
+/* receipt */
+.receipt{border:0;border-radius:4px;max-width:520px;margin:0 auto;width:100%;padding:26px 22px 30px;background:light-dark(#fffefa,#22201b) linear-gradient(180deg,#0000 0,#0000 96%,#00000008);filter:drop-shadow(0 10px 18px #0000002e) drop-shadow(0 1px 1px #0000001f);box-shadow:none;
+ -webkit-mask:radial-gradient(circle at 8px 0,#0000 6px,#000 6.5px) top left/16px 51% repeat-x,radial-gradient(circle at 8px 100%,#0000 6px,#000 6.5px) bottom left/16px 51% repeat-x;mask:radial-gradient(circle at 8px 0,#0000 6px,#000 6.5px) top left/16px 51% repeat-x,radial-gradient(circle at 8px 100%,#0000 6px,#000 6.5px) bottom left/16px 51% repeat-x;text-align:center}
+.receipt::before{display:none}
+.rc-head{display:grid;gap:2px;border-bottom:1px dashed var(--bord);padding-bottom:12px;margin-bottom:14px}
+.rc-head b{font-size:22px;font-weight:500;font-style:italic}
+.rc-head span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.receipt .big{margin-top:6px}
+.receipt .bars{text-align:left;gap:10px;border-top:1px dashed var(--bord);padding-top:14px}
+.receipt .bar{grid-template-columns:auto minmax(12px,1fr) auto;gap:6px;align-items:baseline}
+.receipt .bar u{border-bottom:1.5px dotted var(--bord);text-decoration:none;transform:translateY(-4px)}
+.receipt .bar i{grid-column:1/-1;height:3px;opacity:.55}
+.rc-total{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:10px 0;margin-top:6px;font-size:13px;letter-spacing:.2em;text-transform:uppercase}
+.rc-total b{font-size:26px;letter-spacing:0;font-weight:500}
+.rc-bc{height:40px;margin:16px auto 6px;max-width:220px}
+.rc-thanks{font-size:13px;font-style:italic;color:var(--mute)}
+/* guide polaroid feel */
+.cimg{height:230px;margin:10px 10px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px #0000001a}
+.cimg h3{font-style:italic;font-size:36px}
+@media (prefers-reduced-motion:reduce){.foil{animation:none}}
 </style>
 </head>
 <body>
@@ -382,6 +453,7 @@ label.f{font-style:italic;font-size:14px}
   <div class="hero" id="hero">
     <canvas id="sky" aria-hidden="true"></canvas>
     <img class="hp" id="heroImg" alt="" hidden>
+    <div class="stamps" id="stamps" aria-hidden="true"></div>
     <div class="hcont wrap">
       <div class="htop"><div class="btns" style="gap:8px"><button class="gbtn" id="gbtn" aria-label="Get the app"><canvas id="gmini"></canvas></button><button class="glass tbtn" id="tripsBtn" aria-haspopup="dialog">Trips</button></div><span class="glass tag" id="countdown">Plan ahead</span></div>
       <div>
@@ -400,7 +472,7 @@ label.f{font-style:italic;font-size:14px}
 <!-- PLAN -->
 <section class="panel" id="p-plan">
   <div class="days" id="days" role="group" aria-label="Trip days"></div>
-  <div class="dhead"><div><h2 id="dTitle">Day 1</h2><div class="squig"></div><div class="note mono" id="dSub"></div></div><button class="go" id="addAct">+ Add</button></div>
+  <div class="dhead"><div><h2 data-k="Chapter I · The days" id="dTitle">Day 1</h2><div class="squig"></div><div class="note mono" id="dSub"></div></div><button class="go" id="addAct">+ Add</button></div>
   <form id="actForm" class="card row" hidden style="margin:12px 0">
     <div class="row g3">
       <label class="f">Time<input id="aTime" type="time"></label>
@@ -420,7 +492,7 @@ label.f{font-style:italic;font-size:14px}
 
 <!-- ROUTE -->
 <section class="panel" id="p-route" hidden>
-  <h2>The route</h2><div class="squig"></div>
+  <h2 data-k="Chapter II · The journey">The route</h2><div class="squig"></div>
   <div class="card map" id="map"></div>
   <div class="btns" style="margin-top:12px"><a class="lnk y" id="mapAll" href="#" target="_blank" rel="noopener">Open in Google Maps ↗</a></div>
   <div class="rt" id="route"></div>
@@ -429,7 +501,7 @@ label.f{font-style:italic;font-size:14px}
 
 <!-- TRAVEL -->
 <section class="panel" id="p-travel" hidden>
-  <h2>Getting around</h2><div class="squig"></div>
+  <h2 data-k="Chapter III · Tickets">Getting around</h2><div class="squig"></div>
   <div class="stack" id="legs"></div>
   <div class="btns" style="margin-top:14px"><button class="go" id="addLeg">+ Add a trip</button></div>
   <form id="legForm" class="card row" hidden style="margin-top:14px">
@@ -451,9 +523,10 @@ label.f{font-style:italic;font-size:14px}
 
 <!-- BUDGET -->
 <section class="panel" id="p-budget" hidden>
-  <h2>Money talk</h2><div class="squig"></div>
+  <h2 data-k="Chapter IV · The ledger">Money talk</h2><div class="squig"></div>
   <div class="stack">
-    <div class="card">
+    <div class="card receipt">
+      <div class="rc-head"><b>Travel estimate</b><span>No. 0027 · <span id="rcDate"></span></span></div>
       <div class="note" style="font-weight:600">Whole trip, all travellers</div>
       <div class="big" id="bTotal">–</div>
       <div class="note" style="font-size:15px;margin-top:6px" id="bSub"></div>
@@ -481,7 +554,7 @@ label.f{font-style:italic;font-size:14px}
 
 <!-- GUIDE -->
 <section class="panel" id="p-guide" hidden>
-  <h2>Sights &amp; bites</h2><div class="squig"></div>
+  <h2 data-k="Chapter V · The guide">Sights &amp; bites</h2><div class="squig"></div>
   <input id="search" type="search" placeholder="Search places, food, cities…" aria-label="Search the guide">
   <div class="fchips" id="chips"></div>
   <div class="stack" id="guide"></div>
@@ -490,7 +563,7 @@ label.f{font-style:italic;font-size:14px}
 
 <!-- ASK -->
 <section class="panel" id="p-ask" hidden>
-  <h2>Ask your trip buddy</h2><div class="squig"></div>
+  <h2 data-k="Chapter VI · Concierge">Ask your trip buddy</h2><div class="squig"></div>
   <div class="card priv"><div style="font-size:20px">🔒</div><div><b>Private by design.</b> Chats stay in this screen only. They're never saved and are gone when you close or reload the app. Messages go only to Claude, under your own Claude account, over an encrypted connection. Nothing goes to ad trackers or third parties. Web search is off unless you switch it on, and search words can then reach search providers. This isn't end-to-end encryption.</div></div>
   <div class="card" id="keyCard" hidden style="margin-top:12px">
     <b>Connect the assistant</b>
@@ -660,6 +733,7 @@ function renderHead(){
   $('countdown').textContent=dd==null?'Pick a date':dd>1?`In ${dd} days`:dd===1?'Tomorrow!':dd===0?'Today!':dd>-c.d?'On the road':'Trip done';
   const end=st?new Date(st.getTime()+(c.d-1)*864e5):null,f=x=>x.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   const countries=[...new Set(S.route.stops.map(s=>GUIDE.find(g=>norm(g.city)===norm(s.city))?.c).filter(Boolean))];
+  {const hs=$('stamps');if(hs)hs.innerHTML=S.route.stops.filter(x=>x.city).slice(0,4).map((x,i)=>{const d=dayInfo(S.route.stops.slice(0,i).reduce((a,y)=>a+(+y.nights||0),0)).d;return`<div class="stamp s${i%4}"><small>${esc((GUIDE.find(g=>norm(g.city)===norm(x.city))?.c)||'Arrival')}</small><b>${esc(x.city)}</b><small>${d?esc(d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}).toUpperCase()):'✦'}</small></div>`}).join('')}
   $('heroChips').innerHTML=`<span class="pill">📍 ${esc(countries.join(' · ')||S.route.stops.map(s=>s.city).join(' · ')||'Add stops')}</span>${st?`<span class="pill">🗓 ${esc(f(st))} – ${esc(f(end))}</span>`:''}<span class="pill">${c.d} days</span>`;
   $('polCity').textContent=S.route.stops[0]?.city||'Somewhere';const ss=$('ssub');if(ss)ss.textContent=S.name;
   const allPh=[...Object.values(S.photos||{}).flat(),...Object.values(S.plan).flat().map(a=>a.photo).filter(Boolean)];
@@ -748,8 +822,8 @@ function renderRoute(){
 function renderLegs(){
   const L=[...S.legs].sort((a,b)=>((a.date||'9')+(a.time||''))>((b.date||'9')+(b.time||''))?1:-1);
   $('legs').innerHTML=L.length?L.map(l=>{const lv=live[l.id],code=c=>(IATA[norm(c||'')]||String(c||'???').replace(/[^\p{L}]/gu,'').slice(0,3)).toUpperCase(),kind={flight:'Boarding pass',bus:'Coach ticket',train:'Rail ticket',ferry:'Ferry ticket',car:'Ride',other:'Ticket'}[l.type]||'Ticket';return`<div class="card leg ticket t-${esc(l.type)}">
-  <div class="tk-main">
-   <div class="tk-top"><span class="tk-ico">${svgI(TICO[l.type]||TICO.other,16)}</span><span class="tk-kind">${kind}</span></div>
+  <div class="tk-band"><span class="tk-ico">${svgI(TICO[l.type]||TICO.other,16)}</span><span class="tk-kind">${kind}</span><span class="tk-cls">${l.type==='flight'?'Economy':'2nd class'}</span><span class="foil"></span></div>
+  <div class="tk-main"><div class="tk-wm">${svgI(TICO[l.type]||TICO.other,120)}</div>
    <div class="tk-route"><div><small>From</small><b>${code(l.from)}</b><em>${esc(l.from)||'?'}</em></div><div class="tk-arc"><i></i>${svgI(TICO[l.type]||TICO.other,16)}<i></i></div><div style="text-align:right"><small>To</small><b>${code(l.to)}</b><em>${esc(l.to)||'?'}</em></div></div>
    <div class="tk-meta"><div><small>Date</small><b>${l.date?esc(new Date(l.date+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})):'—'}</b></div><div><small>Departs</small><b>${esc(l.time)||'—'}</b></div><div><small>Ref</small><b>${esc(l.ref)||'—'}</b></div></div>
    ${l.op?`<div class="tk-op">${esc(l.op)}</div>`:''}
@@ -798,7 +872,7 @@ function renderBudget(){
   $('bDays').readOnly=hasRoute();if(hasRoute())$('bDays').value=c.d;$('dNote').textContent=hasRoute()?'(route)':'';
   $('bTotal').textContent=eur(c.total);
   $('bSub').textContent=`${eur(c.total/c.d/c.p)} a day each · ${c.d} days · ${c.n} nights · incl. ${eur(c.buf)} buffer`;
-  $('bars').innerHTML=c.parts.map(x=>`<div class="bar"><span>${x[0]}</span><i class="${x[2]?'t':''}" style="width:${Math.max(3,x[1]/mx*100)}%"></i><b>${eur(x[1])}</b></div>`).join('');
+  $('bars').innerHTML=c.parts.map(x=>`<div class="bar"><span>${x[0]}</span><u></u><b>${eur(x[1])}</b><i class="${x[2]?'t':''}" style="width:${Math.max(3,x[1]/mx*100)}%"></i></div>`).join('')+`<div class="rc-total"><span>Total</span><b>${eur(c.total)}</b></div><div class="barcode rc-bc" aria-hidden="true"></div><div class="rc-thanks">Thank you for travelling with us</div>`;$('rcDate').textContent=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
 }
 
 /* guide */
